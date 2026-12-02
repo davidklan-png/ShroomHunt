@@ -134,5 +134,17 @@ about 51% of species recorded in ≥3 areas (from 10% today).
 | 14 | Bio_HP `handoff/TASK-019-japanese-names-v2.md` (amended 2026-12-02) | v2 reader, 和名 / alias / genus / family search, attribution and DOI from data | Merge before step 15 |
 | 15 | Planner | Publish dashboard (names.json v2) | TASK-029 and TASK-019 merged, David's approval |
 
+**Ruling (2026-12-02), reference inputs vs masking outputs.** Reference files that mirror a public
+source (`col_vernaculars_ja.csv`, `katsumoto_ja.csv`, `redlist_2025_parsed.csv`) stay
+**unfiltered by the gate**. They may contain names and 和名 of masked species. Filtering them would
+leak more, not less: the difference between our file and the public source would list exactly
+which species we mask. Format rules (katakana, rank) still apply. The gate runs at build and
+publish time only.
+
+The "counts only" rule covers anything that states or implies **which species we mask**:
+- commit messages, PR bodies and Reports;
+- mask-map diffs;
+- every published output (Bio_HP data, names.json, bundles, summary, squares).
+
 Outreach note: when this is live, the follow-up to Dr Hosaka can say that Japanese-name search
 uses Dr Hosoya's published list (his Kahaku colleague).
