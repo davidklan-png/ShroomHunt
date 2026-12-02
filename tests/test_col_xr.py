@@ -144,8 +144,10 @@ class LoadAndApply(unittest.TestCase):
                              [("7001", "Matsutakus fictus"), ("7002", "Tricholoma fictum")])
         col_xr.load_map(self.con, self.tsv)
         col_xr.apply(self.con)
+        self.con.execute("alter table jp add column col_key_1 varchar")   # what an older refresh left behind
+        self.con.execute("alter table jp add column col_genus_6 varchar")
         col_xr.load_map(self.con, write_tsv_gz(os.path.join(self.tmp, "dropped.tsv.gz"), XWALK, drop=("7002",)))
-        col_xr.apply(self.con)                                           # second re-key: 7002 loses its key
+        col_xr.apply(self.con)                                           # second re-key: 7002 loses its key, the stale sets go
         cols = [r[0] for r in self.con.execute(
             "select column_name from information_schema.columns where table_name='jp'").fetchall()]
         self.assertEqual(cols, ["speciesKey", "species", *col_xr.COL_COLUMNS])

@@ -102,14 +102,16 @@ def apply(con, tables=TABLES):
     """Add/refresh the col_* columns of every speciesKey table by joining colmap on
     speciesKey::varchar = gbif_id. Unmapped keys keep null col_* values. A refresh
     replaces the columns in place: on an already-keyed table DuckDB would otherwise
-    rename the new columns col_key_1… and leave the stale col_key in place (TASK-030)."""
+    rename the new columns col_key_1… and leave the stale col_key in place (TASK-030).
+    One refresh also repairs a table an older run stacked such sets onto."""
     for t in tables:
         has, cols = _has_species_key(con, t)
         if not has:
             continue
-        for c in COL_COLUMNS:
-            if c in cols:
-                con.execute(f"alter table {t} drop column {c}")
+        stale = {c for c in cols if c in COL_COLUMNS or
+                 (c.rsplit("_", 1)[0] in COL_COLUMNS and c.rsplit("_", 1)[-1].isdigit())}
+        for c in sorted(stale):
+            con.execute(f"alter table {t} drop column {c}")
         con.execute(f"""create or replace table {t} as
             select src.*, k.col_key, k.col_name, k.col_family, k.col_order,
                    k.col_class, k.col_phylum, k.col_genus
