@@ -6,20 +6,15 @@
 # resolve to the parent species stay unresolved by ruling (2026-11-23).
 kind,value,col_key,method,reason
 key,10736084,38HTD,api-key,accepted Echinodontiellum japonicum (species)
-key,12254883,9ZDQ2,api-key,accepted Pleurocordyceps ramosopulvinata (species)
 key,2549579,57DHT,api-key,accepted Tomophagus colossus (species)
 key,7641934,3NJFC,api-key,accepted Hymenochaete odontoides (species)
 key,7646591,,api-name,infraspecific-unresolved: accepted Tolypocladium ophioglossoides lacks the final epithet (parent-species masking needs a ruling)
-key,9661343,58BKJ,api-key,accepted Trichoderma cerebriforme (species)
-key,9815055,6FD8S,api-key,accepted Entoloma japonense (species)
-name,bankera fuligineoalba,4FZMD,api-name,accepted Phellodon fuligineoalbus (species)
 name,camarophyllus microbicolor,,api-name,no-col-counterpart: matched only genus Camarophyllus
 name,cordyceps deflectens,,api-name,no-col-counterpart: matched only genus Cordyceps
 name,cordyceps ramosipulvinata,9ZDQ2,api-name,accepted Pleurocordyceps ramosopulvinata (species)
 name,cordyceps ramosistipitata,YCJZ,api-name,accepted Cordyceps ramosostipitata (species)
 name,cordyceps rubiginosostipitata,YCKF,api-name,accepted Cordyceps rubiginosistipitata (species)
 name,creolophus cirrhatus,3KYXP,api-name,accepted Hericium cirrhatum (species)
-name,dendropolyporus umbellatus,4LKH6,api-name,accepted Polyporus umbellatus (species)
 name,elaphocordyceps ophioglossoides alba,,api-name,infraspecific-unresolved: accepted Tolypocladium ophioglossoides lacks the final epithet (parent-species masking needs a ruling)
 name,elaphocordyceps subsessilis,57BV2,api-name,accepted Tolypocladium inflatum (species)
 name,hygrocybe hypohaemacta boninensis,,api-name,infraspecific-unresolved: accepted Hygrocybe hypohaemacta lacks the final epithet (parent-species masking needs a ruling)
@@ -30,16 +25,11 @@ name,morchella patula semilibera,,api-name,infraspecific-unresolved: accepted Mo
 name,oligoporus obductus,6TBLF,api-name,accepted Osteina obducta (species)
 name,podonectrioides cicadellidicola,,api-name,no-col-counterpart
 name,pyrrhoglossum subpurpureum,,api-name,no-col-counterpart: matched only genus Pyrrhoglossum
-name,tuber japonicum,59HZ3,api-name,accepted Tuber japonicum (species)
 name,tulostoma fimbriatum campestre,,api-name,infraspecific-unresolved: accepted Tulostoma fimbriatum lacks the final epithet (parent-species masking needs a ruling)
 name,tulostoma fimbriatum fimbriatum,DRWQG,api-name,accepted Tulostoma fimbriatum fimbriatum (variety)
-key,10883505,4SDD4,api-key,accepted Rhizopogon yakushimensis (species)
 key,5241019,N6YF5,api-key,accepted Crepidotus subpurpureus (species)
-key,9719696,4SDCD,api-key,accepted Rhizopogon togasawarius (species)
 name,crepidotus subpurpureus,N6YF5,api-name,accepted Crepidotus subpurpureus (species)
 name,favolus pseudobetulius,3DWWJ,api-name,accepted Favolus pseudobetulinus (species)
-name,rhizopogon togasawarius,4SDCD,api-name,accepted Rhizopogon togasawarius (species)
-name,rhizopogon yakushimensis,4SDD4,api-name,accepted Rhizopogon yakushimensis (species)
 name,tulostoma fimbriatum var. fimbriatum,DRWQG,api-name,accepted Tulostoma fimbriatum fimbriatum (variety)
 key,2601265,3B4FN,api-key,accepted Erioderma sorediatum (species)
 key,3419927,6DVF9,api-key,accepted Echinoplaca epiphylla (species)
@@ -50,7 +40,6 @@ name,arthonia fuscocyanea,,api-name,no-col-counterpart: matched only genus Artho
 name,cladonia inobeana,,api-name,no-col-counterpart: matched only genus Cladonia
 name,cladonia koyaënsis,MKLW2,api-name,accepted Cladonia koyaensis (species)
 name,collema shiroumanum var. kiusianum,,api-name,infraspecific-unresolved: accepted Collema shiroumanum lacks the final epithet (parent-species masking needs a ruling)
-name,dermatocarpon tuzibei,NDF9N,api-name,accepted Dermatocarpon tuzibei (species)
 name,dichosporidium sorediatum,5XS5N,api-name,accepted Chiodecton sorediatum (species)
 name,echinoplaca epiphylla,6DVF9,api-name,accepted Echinoplaca epiphylla (species)
 name,erioderma sorediatum,3B4FN,api-name,accepted Erioderma sorediatum (species)
@@ -62,7 +51,6 @@ name,pertusaria boninensis,,api-name,no-col-counterpart: matched only genus Pert
 name,physconia hokkaidensis,V7SQZ,api-name,accepted Physconia hokkaidensis (species)
 name,porina subrubrosphaera,V7SPB,api-name,accepted Porina subrubrosphaera (species)
 name,pyxine cocoës,4QYJD,api-name,accepted Pyxine cocoes (species)
-name,pyxine meissnerina,B22ZG,api-name,accepted Pyxine berteroana (species)
 name,relicina echinocarpa,,api-name,no-col-counterpart: matched only genus Relicina
 name,relicina segregata,,api-name,no-col-counterpart: matched only genus Relicina
 name,solorina platycarpa,DSRXL,api-name,accepted Solorina plathycarpa (species)

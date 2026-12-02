@@ -7,6 +7,7 @@ key,10814559,7CY2R,Trypetheliopsis epiphylla
 key,10826609,L5PH,Beauveria staphylinidicola
 key,10828776,3SJ3Z,Lathagrium latzelii
 key,10844247,3ZQ2W,Menegazzia squamatica
+key,10883505,4SDD4,Rhizopogon yakushimensis
 key,10927169,4VQ7Y,Sclerophora pallida
 key,10980228,6S26Z,Montanelia sorediata
 key,11003781,6T7QV,Orphniospora moriopsis
@@ -21,6 +22,7 @@ key,12197855,B2WPZ,Fulvifomes imazekii
 key,12201407,B2LBM,Yosiokobayasia kusanagiensis
 key,12223754,B3B6Z,Petchia mantidicola
 key,12248267,B2QDV,Skeletocutis albomarginata
+key,12254883,9ZDQ2,Pleurocordyceps ramosopulvinata
 key,2520011,3NJFC,Hymenochaete odontoides
 key,2520169,B329Y,Ochrosporellus pachyphloeus
 key,2521089,3PS3N,Inonotus obliquus
@@ -295,6 +297,9 @@ key,8396868,57BVQ,Tolypocladium toriharamontanum
 key,8420193,42CXR,Metarhizium pseudoatrovirens
 key,8457828,79ZNQ,Scytinium palmatum
 key,8484750,NY7LL,Glossodium japonicum
+key,9661343,58BKJ,Trichoderma cerebriforme
+key,9719696,4SDCD,Rhizopogon togasawarius
+key,9815055,6FD8S,Entoloma japonense
 name,acroscyphus sphaerophoroides,9PL9,Acroscyphus sphaerophoroides
 name,agaricus hahashimensis,65N3C,Agaricus hahashimensis
 name,albatrellus cantharellus,BFLH,Albatrellus cantharellus
@@ -313,6 +318,7 @@ name,aurophora dochmia,67XJD,Aurophora dochmia
 name,badimia pallidula,KBPY,Badimia pallidula
 name,baeomyces sanguineus,MKXKY,Baeomyces sanguineus
 name,baeospora myriadophylla,KCQM,Baeospora myriadophylla
+name,bankera fuligineoalba,4FZMD,Phellodon fuligineoalbus
 name,bapalmuia palmularis,KLKB,Bapalmuia palmularis
 name,barubria fuscorubra,KT3G,Barubria fuscorubra
 name,boletellus longicollis,JTGF,Aureoboletus longicollis
@@ -373,7 +379,9 @@ name,cunninghamella homothallica,6C3NG,Cunninghamella homothallica
 name,cyathus badius,32R8G,Cyathus badius
 name,cyathus boninensis,32R8K,Cyathus boninensis
 name,cyathus pallidus,6BT5W,Cyathus pallidus
+name,dendropolyporus umbellatus,4LKH6,Polyporus umbellatus
 name,dendrosphaera eberhardtii,34SBN,Dendrosphaera eberhardtii
+name,dermatocarpon tuzibei,NDF9N,Dermatocarpon tuzibei
 name,dermatocarpon vellereum,NDFBK,Dermatocarpon vellereum
 name,desarmillaria ectypa,34YZL,Desarmillaria ectypa
 name,dichosporidium boschianum,35N34,Dichosporidium boschianum
@@ -528,6 +536,7 @@ name,psora rubiformis,4PLFY,Psora rubiformis
 name,ptychoverpa bohemica,5B7M9,Verpa bohemica
 name,pyrgillus javanicus,4QSV2,Pyrgillus javanicus
 name,pyrofomes albomarginatus,B2QDV,Skeletocutis albomarginata
+name,pyxine meissnerina,B22ZG,Pyxine berteroana
 name,queletia mirabilis,4R42P,Queletia mirabilis
 name,ramalina yokotae,4RBJW,Ramalina yokotae
 name,ramalodium japonicum,SJMDL,Ramalodium japonicum
@@ -535,6 +544,8 @@ name,ramaria campestris,4FMP9,Phaeoclavulina campestris
 name,relicina sydneyensis,4RR5H,Relicina sydneyensis
 name,remototrachyna crenata,PNZQ3,Hypotrachyna crenata
 name,rhizopogon luteolus,4SD8Z,Rhizopogon luteolus
+name,rhizopogon togasawarius,4SDCD,Rhizopogon togasawarius
+name,rhizopogon yakushimensis,4SDD4,Rhizopogon yakushimensis
 name,rhodophyllus brunneolus,6FD8S,Entoloma japonense
 name,russula boninensis,4TRP2,Russula boninensis
 name,sanghuangporus sanghuang,6XHC9,Sanghuangporus sanghuang
@@ -588,6 +599,7 @@ name,tricholoma robustum,58DXY,Tricholoma robustum
 name,trypetheliopsis boninensis,59FTC,Trypetheliopsis boninensis
 name,trypetheliopsis epiphylla,7CY2R,Trypetheliopsis epiphylla
 name,tuber himalayense,59HYT,Tuber himalayense
+name,tuber japonicum,59HZ3,Tuber japonicum
 name,tuber longispinosum,9ZGX4,Tuber longispinosum
 name,tulostoma brumale,59LD7,Tulostoma brumale
 name,tulostoma fimbriatum var. campestre,7D9Q7,Tulostoma fimbriatum
@@ -607,22 +619,16 @@ name,usnocetraria kurokawae,7F32R,Usnocetraria kurokawae
 name,usnocetraria oakesiana,7F333,Usnocetraria oakesiana
 name,volvariella bombycina,7FSNQ,Volvariella bombycina
 key,10736084,38HTD,Echinodontiellum japonicum
-key,10883505,4SDD4,
-key,12254883,9ZDQ2,Pleurocordyceps ramosopulvinata
 key,2549579,57DHT,Tomophagus colossus
 key,2601265,3B4FN,
 key,3419927,6DVF9,
-key,3546272,5XS5N,
+key,3546272,5XS5N,Chiodecton sorediatum
 key,5241019,N6YF5,
-key,5493065,NDF9N,
+key,5493065,NDF9N,Dermatocarpon tuzibei
 key,7641934,3NJFC,Hymenochaete odontoides
 key,7646591,,
 key,8451397,B22ZG,Pyxine berteroana
-key,9661343,58BKJ,Trichoderma cerebriforme
-key,9719696,4SDCD,
-key,9815055,6FD8S,Entoloma japonense
 name,arthonia fuscocyanea,,
-name,bankera fuligineoalba,4FZMD,Phellodon fuligineoalbus
 name,camarophyllus microbicolor,,
 name,cladonia inobeana,,
 name,cladonia koyaënsis,MKLW2,Cladonia koyaensis
@@ -633,9 +639,7 @@ name,cordyceps ramosistipitata,YCJZ,Cordyceps ramosostipitata
 name,cordyceps rubiginosostipitata,YCKF,Cordyceps rubiginosistipitata
 name,creolophus cirrhatus,3KYXP,Hericium cirrhatum
 name,crepidotus subpurpureus,N6YF5,
-name,dendropolyporus umbellatus,4LKH6,Polyporus umbellatus
-name,dermatocarpon tuzibei,NDF9N,
-name,dichosporidium sorediatum,5XS5N,
+name,dichosporidium sorediatum,5XS5N,Chiodecton sorediatum
 name,echinoplaca epiphylla,6DVF9,
 name,elaphocordyceps ophioglossoides alba,,
 name,elaphocordyceps subsessilis,57BV2,Tolypocladium inflatum
@@ -657,13 +661,9 @@ name,podonectrioides cicadellidicola,,
 name,porina subrubrosphaera,V7SPB,
 name,pyrrhoglossum subpurpureum,,
 name,pyxine cocoës,4QYJD,Pyxine cocoes
-name,pyxine meissnerina,B22ZG,Pyxine berteroana
 name,relicina echinocarpa,,
 name,relicina segregata,,
-name,rhizopogon togasawarius,4SDCD,
-name,rhizopogon yakushimensis,4SDD4,
 name,solorina platycarpa,DSRXL,Solorina plathycarpa
-name,tuber japonicum,59HZ3,
 name,tulostoma fimbriatum campestre,,
 name,tulostoma fimbriatum fimbriatum,DRWQG,
 name,tulostoma fimbriatum var. fimbriatum,DRWQG,

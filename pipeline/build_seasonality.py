@@ -38,7 +38,8 @@ def load_gbif(acc, sp, gen):
         with zipfile.ZipFile(z) as zf:
             for member in zf.namelist():
                 with zf.open(member) as fh:
-                    rd = csv.DictReader(io.TextIOWrapper(fh, "utf-8"), delimiter="\t")
+                    rd = csv.DictReader(io.TextIOWrapper(fh, "utf-8"), delimiter="\t",
+                                        quoting=csv.QUOTE_NONE)   # plain TSV: free text holds "
                     for r in rd:
                         r = {k.lower(): v for k, v in r.items()}
                         name = (r.get("species") or "").lower()
