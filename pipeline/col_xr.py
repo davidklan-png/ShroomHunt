@@ -5,14 +5,17 @@ eXtended Release while keeping the legacy key as a secondary field (Wikidata
 P846 still uses legacy keys).
 
 Crosswalk: the static gbif-col265.tsv.gz (COL 26.5 XR against the backbone of
-2023-08-28; pipeline/fetch_col_mapping.py). One row per backbone usage; empty
-col: columns mean no COL match. gbif:scientificName is canonical (no authorship)
-and col:acceptedID/Name are empty for accepted usages, so the accepted identity
-is resolved at load: col_accepted_id = col:acceptedID or col:ID, and
-col_accepted_name = col:acceptedScientificName or col:scientificName. The
-col:kingdom…col:genus columns are the ACCEPTED taxon's classification, which is
-what the builders switch their genus/family/order/class grouping to (null keeps
-the backbone value; rows are never dropped).
+2023-08-28; pipeline/fetch_col_mapping.py). A plain TSV whose free text holds
+double quotes (col:authorship), so it is read without quote processing — with
+the csv default, the first such quote swallowed every row up to the next (TASK-030).
+One row per backbone usage; empty col: columns mean no COL match.
+gbif:scientificName is canonical (no authorship) and col:acceptedID/Name are
+empty for accepted usages, so the accepted identity is resolved at load:
+col_accepted_id = col:acceptedID or col:ID, and col_accepted_name =
+col:acceptedScientificName or col:scientificName. The col:kingdom…col:genus
+columns are the ACCEPTED taxon's classification, which is what the builders
+switch their genus/family/order/class grouping to (null keeps the backbone
+value; rows are never dropped).
 
 Species identity after re-keying (builders): sp_key = coalesce(col_key,
 'L' || speciesKey) — two backbone synonyms lumped under one COL id count and
@@ -41,6 +44,8 @@ except ImportError:                                                  # run as a 
 URL = "https://download.checklistbank.org/col/gbif/gbif-col265.tsv.gz"
 TABLES = ("jp", "nb", "mo", "ea")            # the tables that carry speciesKey
 COL_COLUMNS = ("col_key", "col_name", "col_family", "col_order", "col_class", "col_phylum", "col_genus")
+FUNGI_FLOOR = 340_000    # the real crosswalk maps ~352k Fungi usages; the quote bug left 323,772.
+                         # A file with fewer rows than the floor (test fixtures) is not held to it.
 TSV_FIELDS = {"gbif_id": "gbif:ID", "rank": "gbif:rank", "gbif_name": "gbif:scientificName",
               "kingdom": "gbif:kingdom", "col_id": "col:ID", "col_status": "col:status",
               "col_name": "col:scientificName", "accepted_id": "col:acceptedID",
@@ -50,19 +55,20 @@ TSV_FIELDS = {"gbif_id": "gbif:ID", "rank": "gbif:rank", "gbif_name": "gbif:scie
 
 def load_map(con, tsv_gz):
     """(Re)build colmap from the crosswalk: Fungi backbone usages only, mapped rows
-    (col:ID non-empty) only; accepted id/name resolved as above. ~320k rows."""
+    (col:ID non-empty) only; accepted id/name resolved as above. ~350k rows."""
     csv.field_size_limit(sys.maxsize)
     con.execute("""create or replace table colmap(
         gbif_id varchar, rank varchar, gbif_name varchar,
         col_id varchar, col_status varchar, col_accepted_id varchar, col_accepted_name varchar,
         family varchar, "order" varchar, class varchar, phylum varchar, genus varchar)""")
-    n, batch = 0, []
+    n, total, batch = 0, 0, []
     with gzip.open(tsv_gz, "rt", encoding="utf-8", newline="") as f:
-        rd = csv.DictReader(f, delimiter="\t")
+        rd = csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)   # plain TSV, like fetch_col_vernaculars.py
         missing = set(TSV_FIELDS.values()) - set(rd.fieldnames or ())
         if missing:
             raise PublicTaxaError(f"{tsv_gz}: crosswalk lacks expected columns {sorted(missing)}")
         for row in rd:
+            total += 1
             if row.get("gbif:kingdom") != "Fungi" or not row.get("col:ID"):
                 continue                                   # non-Fungi, or no COL match at all
             acc_id = row["col:acceptedID"] or row["col:ID"]
@@ -79,7 +85,10 @@ def load_map(con, tsv_gz):
     if batch:
         con.executemany("insert into colmap values (" + ",".join(["?"] * 12) + ")", batch)
         n += len(batch)
-    print(f"colmap: {n} mapped Fungi backbone usages")
+    print(f"colmap: {total} crosswalk rows, {n} mapped Fungi backbone usages")
+    if n < FUNGI_FLOOR <= total:
+        raise PublicTaxaError(f"{tsv_gz}: only {n} of {total} rows are Fungi usages with a COL id, "
+                              f"below the floor of {FUNGI_FLOOR} — the crosswalk is truncated or misread")
     return n
 
 
@@ -91,11 +100,18 @@ def _has_species_key(con, t):
 
 def apply(con, tables=TABLES):
     """Add/refresh the col_* columns of every speciesKey table by joining colmap on
-    speciesKey::varchar = gbif_id. Unmapped keys keep null col_* values."""
+    speciesKey::varchar = gbif_id. Unmapped keys keep null col_* values. A refresh
+    replaces the columns in place: on an already-keyed table DuckDB would otherwise
+    rename the new columns col_key_1… and leave the stale col_key in place (TASK-030).
+    One refresh also repairs a table an older run stacked such sets onto."""
     for t in tables:
-        has, _ = _has_species_key(con, t)
+        has, cols = _has_species_key(con, t)
         if not has:
             continue
+        stale = {c for c in cols if c in COL_COLUMNS or
+                 (c.rsplit("_", 1)[0] in COL_COLUMNS and c.rsplit("_", 1)[-1].isdigit())}
+        for c in sorted(stale):
+            con.execute(f"alter table {t} drop column {c}")
         con.execute(f"""create or replace table {t} as
             select src.*, k.col_key, k.col_name, k.col_family, k.col_order,
                    k.col_class, k.col_phylum, k.col_genus

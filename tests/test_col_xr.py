@@ -41,26 +41,33 @@ XWALK = [
     ("9003", "SPECIES", "Publicus vulgaris", "Fungi", "CRL5", "accepted", "Publicus vulgaris", "", "", "Fictaceae", "Publicus"),
     ("888", "SPECIES", "Plantus vulgaris", "Plantae", "CRL6", "accepted", "Plantus vulgaris", "", "", "Plantaceae", "Plantus"),
 ]
+# TASK-030: a row whose col:authorship starts with a double quote, as 4 real lines do
+# (" Lapparent & Montenat, 1967). The quote is unclosed, so default csv quoting swallows
+# every row up to the next quote. The test places it mid-file and writes the authorship.
+STRAY_QUOTE = ("7008", "SPECIES", "Quotus hortensis", "Fungi", "CRL16", "accepted", "Quotus hortensis",
+               "", "", "Quotaceae", "Quotus")
 XWALK_HEADER = ["gbif:ID", "gbif:rank", "gbif:scientificName", "gbif:kingdom", "gbif:phylum",
                 "gbif:class", "gbif:order", "gbif:family", "gbif:genus", "col:ID", "col:status",
-                "col:scientificName", "col:acceptedID", "col:acceptedScientificName",
+                "col:scientificName", "col:authorship", "col:acceptedID", "col:acceptedScientificName",
                 "col:kingdom", "col:phylum", "col:class", "col:order", "col:family", "col:genus"]
 
 
-def write_tsv_gz(path, rows, drop=()):
-    """A gzipped crosswalk fixture with the real gbif-col265 column names; `drop`
-    removes rows by gbif:ID (unmatched-name tests). Row tuple: (gbif:ID, gbif:rank,
-    gbif:scientificName, gbif:kingdom, col:ID, col:status, col:scientificName,
-    col:acceptedID, col:acceptedScientificName, col:family, col:genus)."""
+def write_tsv_gz(path, rows, drop=(), authorship=None):
+    """A gzipped crosswalk fixture with the real gbif-col265 column names, written as
+    the plain TSV the real file is (no quoting: a double quote stays raw); `drop`
+    removes rows by gbif:ID (unmatched-name tests); `authorship` is {gbif:ID: text}
+    for col:authorship. Row tuple: (gbif:ID, gbif:rank, gbif:scientificName,
+    gbif:kingdom, col:ID, col:status, col:scientificName, col:acceptedID,
+    col:acceptedScientificName, col:family, col:genus)."""
     keep = [r for r in rows if r[0] not in drop]
     with gzip.open(path, "wt", encoding="utf-8", newline="") as f:
-        w = csv.writer(f, delimiter="\t", lineterminator="\n")
+        w = csv.writer(f, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE, quotechar=None)
         w.writerow(XWALK_HEADER)
         for gbif_id, rank, name, kingdom, col_id, status, col_name, acc_id, acc_name, fam, gen in keep:
             genus = name.split()[0]                     # backbone classification (unused beyond the load)
             w.writerow([gbif_id, rank, name, kingdom, "Basidiomycota", "Agaricomycetes", "Agaricales",
-                        fam, genus, col_id, status, col_name, acc_id, acc_name,
-                        "Fungi", "Basidiomycota", "Agaricomycetes", "Agaricales", fam, gen])
+                        fam, genus, col_id, status, col_name, (authorship or {}).get(gbif_id, ""),
+                        acc_id, acc_name, "Fungi", "Basidiomycota", "Agaricomycetes", "Agaricales", fam, gen])
     return path
 
 
@@ -106,6 +113,46 @@ class LoadAndApply(unittest.TestCase):
         col_xr.apply(self.con)
         self.assertEqual(self.con.execute(
             "select col_key from ea where speciesKey = '7001'").fetchone(), ("CRL3",))
+
+    def test_load_map_reads_the_plain_tsv_past_a_stray_quote(self):
+        # TASK-030: the real crosswalk is a plain TSV whose free text holds double quotes
+        # (34 lines, col:authorship). Default csv quoting opened a quoted field on the first
+        # and swallowed every row up to the next quote — 15.7% of the file, 8% of the Fungi.
+        rows = XWALK[:10] + [STRAY_QUOTE] + XWALK[10:]
+        col_xr.load_map(self.con, write_tsv_gz(os.path.join(self.tmp, "q.tsv.gz"), rows,
+                                               authorship={"7008": '"Boheman, 1838'}))
+        got = sorted(r[0] for r in self.con.execute("select gbif_id from colmap").fetchall())
+        self.assertEqual(got, sorted(r[0] for r in rows if r[3] == "Fungi" and r[4]))   # before AND after it
+        self.assertEqual(self.con.execute(                       # the quote row itself, column-aligned
+            "select col_id, col_status, col_accepted_id, col_accepted_name from colmap "
+            "where gbif_id = '7008'").fetchone(), ("CRL16", "accepted", "CRL16", "Quotus hortensis"))
+
+    def test_load_map_fails_below_the_real_file_fungi_floor(self):
+        self.addCleanup(setattr, col_xr, "FUNGI_FLOOR", col_xr.FUNGI_FLOOR)
+        col_xr.FUNGI_FLOOR = 16               # the fixture maps 15 Fungi rows of 16
+        with self.assertRaisesRegex(PublicTaxaError, "15 of 16.*floor of 16"):
+            col_xr.load_map(self.con, self.tsv)
+        col_xr.FUNGI_FLOOR = 17               # a file shorter than the floor is not held to it
+        self.assertEqual(col_xr.load_map(self.con, self.tsv), 15)
+
+    def test_apply_refreshes_the_col_columns_in_place(self):
+        # TASK-030: a re-key of an already-keyed table used to stack col_key_1, col_key_2…
+        # beside the stale col_key (DuckDB renames duplicate columns silently), so the
+        # refresh never reached the column every builder reads.
+        self.con.execute("create table jp(speciesKey varchar, species varchar)")
+        self.con.executemany("insert into jp values (?, ?)",
+                             [("7001", "Matsutakus fictus"), ("7002", "Tricholoma fictum")])
+        col_xr.load_map(self.con, self.tsv)
+        col_xr.apply(self.con)
+        self.con.execute("alter table jp add column col_key_1 varchar")   # what an older refresh left behind
+        self.con.execute("alter table jp add column col_genus_6 varchar")
+        col_xr.load_map(self.con, write_tsv_gz(os.path.join(self.tmp, "dropped.tsv.gz"), XWALK, drop=("7002",)))
+        col_xr.apply(self.con)                                           # second re-key: 7002 loses its key, the stale sets go
+        cols = [r[0] for r in self.con.execute(
+            "select column_name from information_schema.columns where table_name='jp'").fetchall()]
+        self.assertEqual(cols, ["speciesKey", "species", *col_xr.COL_COLUMNS])
+        self.assertEqual(self.con.execute("select speciesKey, col_key from jp order by 1").fetchall(),
+                         [("7001", "CRL3"), ("7002", None)])
 
     def test_exprs_fall_back_to_backbone_columns(self):
         legacy = {"speciesKey", "species", "family"}
