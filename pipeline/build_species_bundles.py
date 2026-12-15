@@ -56,14 +56,10 @@ from public_taxa import SPECIES_RANKS, load_gate  # noqa: E402
 from col_xr import ensure, exprs, keyed, load_map  # noqa: E402
 from eligibility import precision_selection, spatially_eligible  # noqa: E402
 from geo_ja import mesh_key  # noqa: E402
-from shared import dedup_temp_jp, kind  # noqa: E402
+from shared import EVID, dedup_temp_jp, kind  # noqa: E402
 from snapshot import canonical  # noqa: E402
 from sources.wikidata import ACCEPTABLE, classify_licence  # noqa: E402
 
-# Evidence codes as in build_areas' species rows (s specimen, d material sample,
-# o everything else); duplicated here because build_areas keeps it inside main().
-EVID = {"PRESERVED_SPECIMEN": "s", "MATERIAL_SAMPLE": "d", "LIVING_SPECIMEN": "s",
-        "MATERIAL_CITATION": "s"}
 DECADE_WINDOW = (1850, 2100)     # the national decades window of the overview aggregates
 HOST_STOP = {"on", "in", "near", "and", "with", "dead", "living", "rotten", "wood",
              "soil", "host", "the", "of", "unknown", "associated"}

@@ -7,7 +7,7 @@ Public-safety rules (decision D6):
     reported as totals. They can still appear by name in species lists, never with a location.
 
 Cross-dataset dedup (TASK-016): one physical specimen published by two datasets — same
-normalised (institutionCode, catalogNumber), pipeline/shared.py specimen_key as in the
+normalised (institutionCode, catalogNumber), pipeline/shared.py dedup_temp_jp as in the
 other builders (TASK-014) — counts once, the first record in gbifID order winning; an
 empty catalogNumber identifies nothing, so those rows each count. This module aggregates
 jp in SQL rather than a gated Python row pass, so the dedup lands at the base relation:
@@ -17,7 +17,7 @@ fixtures) keeps every record.
 
 Usage: python3 pipeline/build_dashboard_data.py --out dashboard.json \
          --meta data/raw/gbif/*.json --redlist data/raw/redlist/redlist_fungi_jp.json
-Needs: pip install duckdb. Run pipeline/build_db.py and analysis/01_neighbour_candidates.sql first."""
+Needs: pip install duckdb. Run pipeline/build_db.py first. This script installs the evidence and protection tables before running the neighbour SQL."""
 import argparse, json, os, sys, time, duckdb
 from collections import defaultdict
 
@@ -26,7 +26,7 @@ from geo_ja import cell_center, mesh_cell  # noqa: E402
 from public_taxa import load_gate  # noqa: E402
 from eligibility import precision_selection, spatially_eligible  # noqa: E402
 from snapshot import write_json  # noqa: E402
-from shared import specimen_key  # noqa: E402
+from shared import EVID, dedup_temp_jp  # noqa: E402
 from col_xr import ensure, exprs, keyed  # noqa: E402
 from taxonomy import id_depth_sql  # noqa: E402
 
@@ -62,23 +62,9 @@ gate.install_sql(c)
 jp_cols = {r[0] for r in c.execute(
     "select column_name from information_schema.columns where table_name='jp'").fetchall()}
 X = exprs("jp", jp_cols)      # TASK-018: COL XR identity/grouping expressions
-xdupes, seen, drop = 0, set(), []
-if {"gbifID", "institutionCode", "catalogNumber"} <= jp_cols:
-    for gid, inst, cat in c.execute(
-            "select gbifID, institutionCode, catalogNumber from jp order by gbifID nulls last").fetchall():
-        pair = specimen_key(inst, cat)
-        if pair is None: continue                   # empty catalogNumber identifies nothing
-        if pair in seen:
-            if gid is not None: drop.append((gid,))
-        else:
-            seen.add(pair)
-    if drop:
-        xdupes = len(drop)
-        c.execute("create temp table xdrop as select gbifID from jp limit 0")
-        c.executemany("insert into xdrop values (?)", drop)
-        c.execute("create temp table jp as select * from main.jp "
-                  "where gbifID is null or gbifID not in (select gbifID from xdrop)")
-
+xdupes = dedup_temp_jp(c)
+c.execute("create temp table specimen_bases as select unnest(?) as basis",
+          [[basis for basis, code in EVID.items() if code == "s"]])
 c.execute(open("analysis/01_neighbour_candidates.sql").read())
 
 one = lambda q: c.execute(q).fetchone()
@@ -146,7 +132,7 @@ leads = rows("""select nc.species, nc.family, nc.neighbour_records, nc.mo_record
 # MO-less ones (TASK-017).
 lead_totals = dict(zip(["candidates", "with_mo", "with_unresolved_jp_genus"], one("""
   select count(*), count(*) filter (where mo_records>0),
-         count(*) filter (where mo_records>0 and triage_hint like 'Japanese%') from neighbour_candidates""")))
+         count(*) filter (where mo_records>0 and jp_genus_unresolved > 0) from neighbour_candidates""")))
 unresolved = rows(f"""select {X['genus']} as genus, {X['family']} as family, count(*) n from jp
                      where taxonRank='GENUS' and {X['genus']} is not null
                      group by 1,2 order by 3 desc, 1 limit 15""")  # genus names publish (species-only masking)

@@ -1,4 +1,9 @@
 """Helpers shared by the area and research builders."""
+# Evidence classes used for area rows, species summaries and lead triage.
+# Unlisted sources count as observations.
+EVID = {"PRESERVED_SPECIMEN": "s", "LIVING_SPECIMEN": "s", "MATERIAL_CITATION": "s",
+        "MATERIAL_SAMPLE": "d"}
+
 # Kind of fungus, from taxonomy: 'm' = mushrooms and other fruiting bodies you can see in the field,
 # 'l' = lichens, 'o' = microfungi, yeasts, moulds and DNA-only groups. Approximate by design.
 MACRO_CLASSES = {"Agaricomycetes", "Pezizomycetes", "Dacrymycetes"}

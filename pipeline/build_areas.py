@@ -62,7 +62,7 @@ from geo_ja import (PREFECTURES, norm_pref, haversine_km, neighbour_place,  # no
 from public_taxa import SPECIES_RANKS, load_gate  # noqa: E402
 from eligibility import precision_selection, spatially_eligible  # noqa: E402
 from snapshot import write_json  # noqa: E402
-from shared import kind, specimen_key  # noqa: E402
+from shared import EVID, kind, specimen_key  # noqa: E402
 from col_xr import exprs, keyed  # noqa: E402
 from taxonomy import id_depth_bucket  # noqa: E402
 
@@ -174,7 +174,6 @@ def main():
             if i["rx"].search(text) and (pref is None or pref == i["prefecture"]): return i["id"]
         return None
 
-    EVID = {"PRESERVED_SPECIMEN": "s", "MATERIAL_SAMPLE": "d", "LIVING_SPECIMEN": "s", "MATERIAL_CITATION": "s"}
     area_recs = defaultdict(list)       # area -> records
     area_evidence, area_depth, area_decades = defaultdict(Counter), defaultdict(Counter), defaultdict(Counter)
     yearless = 0                        # TASK-021: assigned records no decade bin takes
