@@ -15,7 +15,9 @@ create or replace table neighbour_candidates as
 with jps as (select distinct coalesce(col_key, 'L' || speciesKey::varchar) as spk
              from jp where speciesKey is not null),
 jpg as (select coalesce(col_genus, genus) as genus, count(*) jp_genus_records,
-               sum((taxonRank <> 'SPECIES')::int) jp_genus_unresolved
+               -- Only genus-rank specimen evidence supports the re-examination hint.
+               count(*) filter (where taxonRank = 'GENUS' and basisOfRecord in
+                                (select basis from specimen_bases)) jp_genus_unresolved
         from jp where genus is not null group by 1),
 mos as (select coalesce(col_key, 'L' || speciesKey::varchar) as spk, count(*) mo_records,
                count(distinct countryCode) mo_countries,

@@ -90,6 +90,38 @@ class CrossDatasetDeduplication(unittest.TestCase):
                                             "with_unresolved_jp_genus": 0})
 
 
+    def test_lead_requires_genus_rank_and_specimen_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = os.path.join(tmp, "lead.duckdb")
+            with duckdb.connect(db) as c:
+                c.execute("create table jp(" + JP_COLUMNS + ")")
+                c.execute("create table nb(" + NB_COLUMNS + ")")
+                c.execute("create table mo(speciesKey varchar, countryCode varchar)")
+                cases = [("Varietus", "VARIETY", "PRESERVED_SPECIMEN"),
+                         ("Seenus", "GENUS", "HUMAN_OBSERVATION"),
+                         ("Vouchus", "GENUS", "PRESERVED_SPECIMEN"),
+                         ("Livingus", "GENUS", "LIVING_SPECIMEN"),
+                         ("Citedus", "GENUS", "MATERIAL_CITATION")]
+                for key, (genus, rank, evidence) in enumerate(cases, 5010):
+                    c.execute("insert into jp(genus, taxonRank, basisOfRecord) values (?, ?, ?)",
+                              [genus, rank, evidence])
+                    c.execute("insert into nb(species, genus, numberOfOccurrences, taxonRank, "
+                              "taxonomicStatus, speciesKey) values (?, ?, '10', 'SPECIES', 'ACCEPTED', ?)",
+                              [genus + " candidus", genus, str(key)])
+                    c.execute("insert into mo values (?, 'JP')", [str(key)])
+            out = os.path.join(tmp, "dashboard.json")
+            r = run_builder("build_dashboard_data.py", "--db", db, "--out", out,
+                            "--mask", os.path.join(FIX, "taxon_mask.csv"),
+                            "--coverage", write_coverage(tmp),
+                            "--exceptions", os.path.join(FIX, "match_exceptions.csv"),
+                            "--redlist", os.path.join(FIX, "redlist.json"))
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            with open(out) as f:
+                d = json.load(f)
+            self.assertEqual(d["lead_totals"]["with_unresolved_jp_genus"], 3)
+            self.assertEqual({row[0].split()[0] for row in d["leads"] if row[4].startswith("Japanese")},
+                             {"Vouchus", "Livingus", "Citedus"})
+
     def test_neighbour_sql_never_schema_qualifies_jp(self):
         # The dedup temp table shadows jp only for unqualified references (TASK-016):
         # a qualified main.jp (or any schema.jp) would silently read the raw, un-deduped

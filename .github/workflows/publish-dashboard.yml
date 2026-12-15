@@ -146,7 +146,8 @@ jobs:
         if: ${{ inputs.geography_only == true }}
         run: |
           mkdir -p staging
-          python3 pipeline/build_map_reference.py --out staging/japan-outline.json
+          # Pad the national map on tall screens while keeping the 36 KiB gzip budget.
+          python3 pipeline/build_map_reference.py --margin 8 --tolerance 0.018 --out staging/japan-outline.json
 
       - name: Validate staging bundle (publication gate)
         run: |
